@@ -1,5 +1,4 @@
-# Keep the MediaPipe Solutions API used by HandTrackingModule.py.
+# MediaPipe 0.10.21 retains the Solutions API used by hand_tracking.py.
 mediapipe==0.10.21
 opencv-contrib-python==4.11.0.86
 pygame==2.6.1
-numpy>=1.26,<2

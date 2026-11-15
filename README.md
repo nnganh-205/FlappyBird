@@ -1,70 +1,94 @@
 # Hand-Gesture-Controlled Flappy Bird
 
-A Python Flappy Bird game controlled with hand gestures captured by a webcam. OpenCV captures camera frames, MediaPipe tracks hand landmarks, and Pygame renders the game and plays sound effects.
+A Python Flappy Bird game controlled with a webcam. OpenCV captures camera frames, MediaPipe tracks hand landmarks, and Pygame handles gameplay, graphics, and sound.
 
 **Project period:** March 2024.
 
 ## Features
 
-- Control the bird by pinching and releasing your thumb and index finger.
-- Separate pinch and release thresholds trigger one flap per completed gesture.
-- Gravity-based movement, randomized pipes, and collision detection.
-- Survival-time scoring, a high score for the current session, and sound effects.
-- Keyboard controls for flapping and restarting after game over.
+- Pinch and release your thumb and index finger to start, flap, or restart.
+- Separate pinch and release thresholds prevent repeated inputs from a held gesture.
+- Animated bird, randomized pipes, gravity, and collision detection.
+- Survival-time score, session high score, and sound effects.
+- Keyboard controls when a camera is unavailable.
 
-## Stack
+## Requirements
 
-- **Language:** Python
-- **Libraries:** OpenCV, MediaPipe, Pygame, NumPy (used by the additional hand-tracking demo)
+- Python **3.10, 3.11, or 3.12**. Python 3.13+ is not supported by the pinned MediaPipe version.
+- OpenCV, MediaPipe, and Pygame, installed using `requirements.txt`.
+- A webcam for gesture controls. The game can also run without one.
 
-## Setup
-
-Use Python 3.10, 3.11, or 3.12 and a working webcam. The dependency versions retain the MediaPipe Solutions API used by this project.
+## Installation
 
 ```bash
 git clone https://github.com/nnganh-205/FlappyBird.git
 cd FlappyBird
-python -m venv .venv
 ```
 
-Activate the environment:
+Create a virtual environment with a supported Python version. For example:
 
 ```bash
 # macOS / Linux
+python3.11 -m venv .venv
 source .venv/bin/activate
 
 # Windows PowerShell
+py -3.11 -m venv .venv
 .venv\Scripts\Activate.ps1
 ```
 
-Install dependencies and start the game from the repository folder so its relative asset paths resolve correctly:
+Install the dependencies:
 
 ```bash
 python -m pip install -r requirements.txt
-python game.py
 ```
 
-On systems where Python is named `python3`, use `python3 -m venv .venv` to create the environment.
+The pinned MediaPipe version includes the Solutions API used by this project. OpenCV is provided by `opencv-contrib-python`; a separate `opencv-python` installation is unnecessary.
+
+On Apple Silicon, `pip check` may report a platform mismatch for MediaPipe 0.10.21 because its macOS wheel contains incorrect internal architecture tags. The installed binary includes ARM64 support, and frame processing has been verified on Python 3.11. This warning is separate from a failure to import or run MediaPipe.
+
+## Run
+
+```bash
+python main.py
+```
+
+Optional modes:
+
+```bash
+python main.py --camera 1      # Select a different webcam
+python main.py --no-camera     # Play using the keyboard
+python main.py --no-sound      # Disable sound effects
+python main.py --help          # Show available options
+```
+
+Assets are located relative to the project files, so the game also works when `main.py` is launched from another working directory or an IDE.
 
 ## Controls
 
 | Input | Action |
 | --- | --- |
-| Pinch thumb and index finger, then spread them apart | Flap |
-| Space | Flap; restart after game over |
-| Close the game window | Quit |
+| Pinch thumb and index finger, then release | Start, flap, or restart after game over |
+| Space | Start, flap, or restart after game over |
+| Esc / Q / close window | Quit |
 
-The game arms a flap when the fingertip distance drops below 40 pixels and triggers it when the distance exceeds 80 pixels. Keep one hand visible to the webcam. These pixel-based thresholds can require adjustment for a different camera or hand distance.
+The game waits for your first input before starting. For hand controls, keep one hand visible to the webcam. A pinch below 40 pixels arms the gesture; opening beyond 80 pixels triggers one flap. Losing sight of the hand resets the pending gesture.
 
-The game uses camera index `0`. If another camera is needed, update `cv2.VideoCapture(0)` in `game.py`. Allow camera access in your operating system settings before running.
+The status bar shows whether a hand is detected. If the webcam cannot open or stops supplying frames, keyboard controls remain available. On macOS or Windows, allow camera access for your terminal or IDE in system settings.
 
-## Project files
+## Project structure
 
-- `game.py`: Flappy Bird gameplay and gesture-based controls.
-- `HandTrackingModule.py`: MediaPipe hand detection, landmark extraction, finger states, and fingertip distances.
-- `main.py`: Standalone mirrored webcam preview using camera index `1`.
-- `VolumeHandControl.py`: Standalone hand-tracking and finger-state demo.
-- `VolumeHandControlAdvance.py`: Experimental gesture-controlled volume visualizer; it displays a simulated level and does not change system volume.
-- `backgroud/`: Game sprites and backgrounds.
-- `sound/`: Game sound effects.
-- `04B_19.TTF`: Game font.
+```text
+FlappyBird/
+├── main.py                 # Entry point and launch options
+├── game.py                 # Gameplay, rendering, and audio
+├── hand_tracking.py        # Hand tracking and pinch/release detection
+├── requirements.txt
+├── README.md
+└── assets/
+    ├── fonts/game_font.ttf
+    ├── images/             # Background, bird frames, pipes, and screens
+    └── sounds/             # Flap, collision, and score sounds
+```
+
+The high score lasts for the current game session. The score measures survival time rather than the number of pipes passed.
